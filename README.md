@@ -48,7 +48,7 @@ Each row has a `question`, the SME `expected_answer`, the `expected_source` docu
 
 | Category | Rows | Example |
 |---|---|---|
-| factual | 32 | "What is the credit card late payment fee?" → `$25`, from `fee_schedule.pdf` |
+| factual | 34 | "What is the credit card late payment fee?" → `$25`, from `fee_schedule.pdf` |
 | paraphrase | 2 | "Is my money FDIC insured?" (the document says "deposits") |
 | multi-fact | 2 | "What is the overdraft fee and how many can I be charged per day?" → `$30` and `3` |
 | refusal | 7 | "What is the crypto trading fee?" → "I don't have that information." (includes **distractors** such as the bitcoin limit vs the ATM limit) |
