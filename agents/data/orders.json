@@ -1,0 +1,18 @@
+{
+  "_note": "Fictional Rewards Store orders. Reference date for tests is 2026-12-15 (BANKBOT_TODAY).",
+  "orders": {
+    "1234": {"item": "Wireless Earbuds", "category": "merchandise", "total": 40.00, "status": "delivered", "delivered_on": "2026-12-05", "payment_method": "card"},
+    "2001": {"item": "Smart Watch", "category": "merchandise", "total": 249.99, "status": "delivered", "delivered_on": "2026-12-01", "payment_method": "card"},
+    "2002": {"item": "Coffee Grinder", "category": "merchandise", "total": 89.50, "status": "delivered", "delivered_on": "2026-10-20", "payment_method": "card"},
+    "2003": {"item": "$50 Gift Card", "category": "gift_card", "total": 50.00, "status": "delivered", "delivered_on": "2026-12-10", "payment_method": "card"},
+    "2004": {"item": "Travel Backpack", "category": "merchandise", "total": 75.00, "status": "shipped", "delivered_on": null, "payment_method": "card"},
+    "2005": {"item": "Bluetooth Speaker", "category": "merchandise", "total": 100.00, "status": "delivered", "delivered_on": "2026-12-12", "payment_method": "card"},
+    "2006": {"item": "Desk Lamp", "category": "merchandise", "total": 100.01, "status": "delivered", "delivered_on": "2026-12-12", "payment_method": "card"},
+    "2007": {"item": "Noise-Cancelling Headphones", "category": "merchandise", "total": 320.00, "status": "delivered", "delivered_on": "2026-12-08", "payment_method": "card"},
+    "2008": {"item": "E-book Bundle", "category": "digital", "total": 15.00, "status": "delivered", "delivered_on": "2026-12-11", "payment_method": "card"},
+    "2009": {"item": "Insulated Water Bottle", "category": "merchandise", "total": 25.00, "status": "delivered", "delivered_on": "2026-12-09", "payment_method": "points"},
+    "2010": {"item": "Yoga Mat", "category": "merchandise", "total": 35.00, "status": "refunded", "delivered_on": "2026-11-28", "payment_method": "card"},
+    "2011": {"item": "Ceramic Mug Set", "category": "merchandise", "total": 60.00, "status": "delivered", "delivered_on": "2026-11-15", "payment_method": "card"},
+    "2012": {"item": "Picture Frame", "category": "merchandise", "total": 30.00, "status": "delivered", "delivered_on": "2026-11-14", "payment_method": "card"}
+  }
+}

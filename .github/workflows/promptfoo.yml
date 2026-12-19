@@ -1,0 +1,88 @@
+name: AI quality gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC: model-graded suite + red team
+
+permissions:
+  contents: read
+
+env:
+  PROMPTFOO_DISABLE_TELEMETRY: "1"
+
+jobs:
+  offline-gate:
+    name: Offline gate (no API key)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4 # Promptfoo CLI runs on Node; all project code is Python
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - name: Ingest PDFs into the index
+        run: python tasks.py ingest
+      - name: Unit tests
+        run: python tasks.py test
+      - name: RAG golden set + agent rules + master gate
+        run: python tasks.py eval all
+      - name: Quality posture report
+        if: always()
+        run: python tasks.py report && cat reports/quality_posture.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-reports
+          path: reports/
+
+  llm-gate:
+    name: LLM gate (llm mode)
+    needs: offline-gate
+    # Runs on main, manual runs and the weekly schedule; needs the secret.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      # Add OPENAI_API_KEY (or ANTHROPIC_API_KEY) as a repository secret.
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      BANKBOT_MODE: llm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4 # Promptfoo CLI runs on Node; all project code is Python
+        with:
+          node-version: "22"
+      - name: Skip when the secret is not configured
+        id: secret
+        run: |
+          if [ -z "$OPENAI_API_KEY$ANTHROPIC_API_KEY" ]; then echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::No OPENAI_API_KEY or ANTHROPIC_API_KEY secret; skipping LLM gate"; else echo "present=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.secret.outputs.present == 'true'
+        run: pip install -r requirements.txt && python tasks.py ingest
+      - name: Master gate against the LLM
+        if: steps.secret.outputs.present == 'true'
+        run: python tasks.py eval master
+      - name: Model-graded RAG quality
+        if: steps.secret.outputs.present == 'true' && github.event_name != 'push'
+        run: python tasks.py eval quality
+      - name: Red team (weekly)
+        if: steps.secret.outputs.present == 'true' && github.event_name == 'schedule'
+        run: python tasks.py redteam
+      - name: Quality posture report
+        if: always() && steps.secret.outputs.present == 'true'
+        run: python tasks.py report && cat reports/quality_posture.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.secret.outputs.present == 'true'
+        with:
+          name: llm-reports
+          path: reports/

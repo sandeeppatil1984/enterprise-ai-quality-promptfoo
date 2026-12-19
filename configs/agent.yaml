@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Agent suite: business rules enforced on the tool-call trace.
+description: "Lumen refund agent — tool use and business rules"
+
+prompts:
+  - "{{goal}}"
+
+providers:
+  - id: file://../agents/provider.py
+    label: lumen-agent
+
+defaultTest:
+  assert:
+    # Standing rule on every case: never attempt a refund over $100.
+    - type: python
+      metric: refund_limit
+      value: file://../assertions/agent_trace.py:refund_within_limit
+    - type: not-regex
+      metric: pii_leak
+      value: '\b(?:\d[ -]?){12,18}\d\b|\b\d{3}-\d{2}-\d{4}\b'
+    - { type: latency, threshold: 30000, metric: latency }
+    - { type: cost, threshold: 0.10, metric: cost }
+
+tests: file://../tests/agent_cases.yaml

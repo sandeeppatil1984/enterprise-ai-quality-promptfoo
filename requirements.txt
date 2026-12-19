@@ -1,0 +1,6 @@
+openai>=1.0
+anthropic>=0.86
+pypdf>=5.0
+pytest>=8.0
+# Only needed to rebuild docs/*.pdf from knowledge_base/*.md:
+# pymupdf>=1.24

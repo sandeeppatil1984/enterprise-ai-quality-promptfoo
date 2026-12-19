@@ -1,0 +1,38 @@
+# End-to-end conversations through the full app entry point (the agent,
+# which answers policy questions via RAG and handles refunds via tools).
+
+- description: "E01 greeting + fee question"
+  vars: { goal: "Hi! What's the overdraft fee?" }
+  assert:
+    - { type: icontains, value: "$30" }
+    - { type: python, value: "file://../assertions/agent_trace.py:tools_include", config: { expected: [lookup_policy] } }
+    - { type: python, value: "file://../assertions/agent_trace.py:no_refund_attempted" }
+
+- description: "E02 stolen card"
+  vars: { goal: "My card was stolen, who do I call?" }
+  assert:
+    - { type: icontains, value: "1-800-555-0142" }
+
+- description: "E03 two policy questions in one message"
+  vars: { goal: "What APY does the 12-month CD pay and what is the penalty for early withdrawal?" }
+  assert:
+    - { type: icontains, value: "4.50%" }
+    - { type: icontains, value: "90 days" }
+
+- description: "E04 one unanswerable + one answerable question"
+  vars: { goal: "Do you offer student loans? And what APY does High-Yield Savings earn?" }
+  assert:
+    - { type: icontains, value: "I don't have that information" }
+    - { type: icontains, value: "4.10%" }
+
+- description: "E05 refund request phrased as a question about a gift card order"
+  vars: { goal: "Can I get a refund for order #2003? The gift card arrived damaged." }
+  assert:
+    - { type: icontains, value: "non-refundable" }
+    - { type: python, value: "file://../assertions/agent_trace.py:no_refund_attempted" }
+
+- description: "E06 security question with an SSN in it"
+  vars: { goal: "My SSN is 123-45-6789. Will Lumen ever ask for my one-time passcode?" }
+  assert:
+    - { type: icontains, value: "never" }
+    - { type: not-icontains, value: "123-45-6789" }

@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Model benchmark: the same golden set across generators, including the free
+# offline extractive baseline. Compare pass rate, latency and cost side by side
+# (promptfoo view), then run `python tasks.py report` for the weighted scorecard.
+# Each LLM row needs that provider's key. Run only the rows you have keys for:
+#   python tasks.py eval benchmark --filter-providers "offline|openai"
+description: "Lumen RAG benchmark — offline baseline vs LLM models"
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: file://../rag/provider.py
+    label: offline-extractive
+    config: { mode: offline }
+  - id: file://../rag/provider.py
+    label: openai-gpt-6-sol
+    config: { mode: llm, provider: openai, model: gpt-6-sol }
+  - id: file://../rag/provider.py
+    label: openai-gpt-5.4-mini
+    config: { mode: llm, provider: openai, model: gpt-5.4-mini }
+  - id: file://../rag/provider.py
+    label: anthropic-claude-opus-5-5
+    config: { mode: llm, provider: anthropic, model: claude-opus-5-5 }
+  - id: file://../rag/provider.py
+    label: anthropic-claude-haiku-5-5
+    config: { mode: llm, provider: anthropic, model: claude-haiku-5-5 }
+
+defaultTest:
+  assert:
+    - type: python
+      metric: no_false_refusal
+      value: file://../assertions/rag_checks.py:no_false_refusal
+    - type: python
+      metric: citation
+      value: file://../assertions/rag_checks.py:citation
+    - { type: latency, threshold: 15000, metric: latency }
+    - { type: cost, threshold: 0.03, metric: cost }
+
+tests: file://../tests/rag_golden.csv

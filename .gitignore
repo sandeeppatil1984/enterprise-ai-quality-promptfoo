@@ -1,0 +1,10 @@
+node_modules/
+reports/*
+!reports/.gitkeep
+rag/index.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.promptfoo/

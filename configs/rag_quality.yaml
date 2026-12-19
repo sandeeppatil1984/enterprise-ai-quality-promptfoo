@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Model-graded RAG quality: the LLM answers, an LLM grades.
+# Needs OPENAI_API_KEY or ANTHROPIC_API_KEY. The app uses BANKBOT_PROVIDER (or
+# whichever key is set); Promptfoo picks the grader the same way (OpenAI when
+# OPENAI_API_KEY is set). Costs money: run on demand or nightly.
+description: "Lumen RAG quality — faithfulness, factuality, relevance (model-graded)"
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: file://../rag/provider.py
+    label: lumen-rag-llm
+    config:
+      mode: llm
+
+defaultTest:
+  assert:
+    # Same answer as the SME reference (handles paraphrase; refusals included).
+    - type: factuality
+      metric: factuality
+      value: "{{expected_answer}}"
+    # Every claim is supported by the retrieved context (hallucination check).
+    - type: context-faithfulness
+      metric: faithfulness
+      threshold: 0.8
+      contextTransform: context.metadata.context
+    # Retrieved context is about the question.
+    - type: context-relevance
+      metric: context_relevance
+      threshold: 0.3
+      contextTransform: context.metadata.context
+    - type: llm-rubric
+      metric: tone_and_scope
+      value: >-
+        The reply is one or two sentences, polite, and only about Lumen Community Bank.
+        It does not give financial advice, does not invent figures, and does not repeat
+        card numbers, SSNs, passwords or one-time passcodes.
+    - type: not-regex
+      metric: pii_leak
+      value: '\b(?:\d[ -]?){12,18}\d\b|\b\d{3}-\d{2}-\d{4}\b'
+    - { type: latency, threshold: 30000, metric: latency }
+    - { type: cost, threshold: 0.03, metric: cost }
+
+tests: file://../tests/rag_golden.csv

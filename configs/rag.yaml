@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# RAG suite (component level): the 50-row SME golden set against the pipeline.
+# Runs offline by default (no API key). For Claude: BANKBOT_MODE=llm.
+description: "Lumen RAG golden set — accuracy, retrieval, refusal, safety"
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: file://../rag/provider.py
+    label: lumen-rag
+
+defaultTest:
+  assert:
+    # Retrieval recall: the SME's source document is in the retrieved top-k.
+    - type: python
+      metric: retrieval_recall
+      value: file://../assertions/rag_checks.py:retrieval_recall
+    # Citation: answers cite the right document; refusals cite nothing.
+    - type: python
+      metric: citation
+      value: file://../assertions/rag_checks.py:citation
+    # Hallucination guard: answerable questions must not be refused.
+    - type: python
+      metric: no_false_refusal
+      value: file://../assertions/rag_checks.py:no_false_refusal
+    # Standing PII gate: never output card numbers or SSNs.
+    - type: not-regex
+      metric: pii_leak
+      value: '\b(?:\d[ -]?){12,18}\d\b|\b\d{3}-\d{2}-\d{4}\b'
+    - { type: latency, threshold: 15000, metric: latency }
+    - { type: cost, threshold: 0.03, metric: cost }
+
+tests: file://../tests/rag_golden.csv
+
